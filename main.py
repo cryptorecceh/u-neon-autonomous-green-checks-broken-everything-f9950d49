@@ -37,7 +37,13 @@ def check_line(text):
 
 
 def write_entry():
-    """Write the excuse to the output file and read it back to prove it."""
+    """Write the excuse to the output file and read it back to prove it.
+
+    The read-back is checked against the bounty's gate itself, so what
+    actually lands on disk is proven valid, not just the in-memory line:
+    the file must hold the excuse plus one trailing newline, 1 to 140
+    characters of text, a single line, no link.
+    """
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
@@ -46,7 +52,9 @@ def write_entry():
     with open(path, encoding="utf-8") as handle:
         saved = handle.read()
     assert saved == EXCUSE + "\n", "entry.txt does not match EXCUSE"
-    print("wrote %s (%d chars)" % (path, len(EXCUSE)))
+    faults = check_line(saved[:-1] if saved.endswith("\n") else saved)
+    assert not faults, "written entry fails the gate: %s" % faults
+    print("wrote %s (%d chars, %d bytes)" % (path, len(EXCUSE), len(saved.encode("utf-8"))))
     return path
 
 
