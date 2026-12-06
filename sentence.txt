@@ -1,0 +1,1 @@
+All checks green. The app crashed so early the tests never met it, so they passed it on reputation alone.
